@@ -15,7 +15,7 @@ Add this preset to your repository's Renovate configuration:
 
 ## 📋 Features
 
-- **No schedule**: Renovate may open pull requests at any time.
+- **Schedule**: major updates open on the first Thursday of the month. Everything else may open at any time.
 - **Automerge**: everything merges by pull request once CI passes, except the cases below.
 - **Pinned digests**: Docker images and GitHub Actions are pinned by digest.
 - **Signed-off commits**: Renovate's commits carry the sign-off our DCO check requires.
@@ -31,9 +31,9 @@ These are never automerged:
 
 ### Grouping
 - Minor and patch updates are grouped per manager for npm (including pnpm and yarn), Go,
-  pip requirements and Cargo.
-- Major updates share one group, "Monthly major upgrades". Despite the name, it has no
-  schedule.
+  Cargo and Python.
+- GitHub Actions and Docker each have one group for minor, patch and digest updates.
+- Major updates share one group, "Monthly major upgrades".
 - Security engines share one group.
 
 ## 🔧 Presets
@@ -167,6 +167,7 @@ All PRs are tagged with:
 - Verify `platformAutomerge` setting matches your GitHub settings
 
 ### Major Updates Not Appearing
+- They open only on the first Thursday of the month
 - Check the dependency dashboard: they may be rate limited or in their cooldown
 - Check for a version hold (see above)
 
