@@ -29,9 +29,8 @@ The simplest possible configuration - just extend the preset and you're done.
 
 **Features:**
 - All preset defaults applied
-- Intelligent scheduling enabled
 - Automerge for safe updates
-- Security updates prioritized
+- Vulnerability fixes opened without the cooldown
 
 **When to use:**
 - Starting with Renovate

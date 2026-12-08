@@ -27,7 +27,6 @@ You are a specialized agent focused on maintaining high-quality documentation fo
 
 ## Key Files
 - `README.md` - Main documentation file
-- `.github/renovate.yaml` - Contains inline comments explaining configuration
 - `default.json` - Simplified preset with descriptive field names
 
 ## Responsibilities

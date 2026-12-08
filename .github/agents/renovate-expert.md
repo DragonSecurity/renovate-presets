@@ -25,8 +25,7 @@ You are a specialized agent with deep expertise in Renovate Bot configuration an
 - Minimizing CI/CD resource usage
 
 ## Key Files
-- `default.json` - Simplified preset without scheduling
-- `.github/renovate.yaml` - Advanced preset with intelligent scheduling
+- `default.json` - The preset every repo extends
 - `.github/renovate.json` - Self-referential configuration for this repo
 - `README.md` - Documentation for users
 

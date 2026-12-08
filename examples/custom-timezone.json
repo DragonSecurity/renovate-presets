@@ -7,7 +7,7 @@
   "packageRules": [
     {
       "description": "JavaScript updates on Monday mornings",
-      "matchManagers": ["npm", "pnpm", "yarn"],
+      "matchManagers": ["npm"],
       "schedule": ["before 11am on monday"]
     },
     {

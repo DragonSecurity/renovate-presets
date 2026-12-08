@@ -182,15 +182,6 @@ jq . default.json
 jq '.packageRules[]' default.json
 ```
 
-### YAML Validation
-```bash
-# Syntax check
-yamllint .github/renovate.yaml
-
-# Parse and validate
-python -c "import yaml; yaml.safe_load(open('.github/renovate.yaml'))"
-```
-
 ### Renovate CLI Validation
 ```bash
 # If Renovate CLI is available
