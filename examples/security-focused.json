@@ -8,16 +8,12 @@
     "schedule": ["at any time"],
     "addLabels": ["security", "critical"]
   },
-  "osvVulnerabilityAlerts": {
-    "enabled": true,
-    "automerge": true,
-    "schedule": ["at any time"]
-  },
+  "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
       "description": "Critical security updates bypass schedule",
       "matchUpdateTypes": ["patch"],
-      "matchPackagePatterns": ["*"],
+      "matchPackageNames": ["*"],
       "schedule": ["at any time"]
     }
   ]

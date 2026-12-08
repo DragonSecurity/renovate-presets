@@ -42,4 +42,6 @@ jobs:
             default.json \
             generators.json \
             test.json \
-            .github/renovate.json
+            .github/renovate.json \
+            .github/renovate.yaml \
+            examples/*.json
