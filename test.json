@@ -16,16 +16,10 @@
       "automerge": true
     },
     {
-      "matchUpdateTypes": ["security"],
-      "automerge": true,
-      "automergeType": "pr",
-      "prPriority": 1
-    },
-    {
-      "matchManagers": ["npm", "pnpm", "yarn"],
+      "matchManagers": ["npm"],
       "matchUpdateTypes": ["minor"],
       "minimumReleaseAge": "3 days"
-    },
+    }
   ],
   "extends": [
     ":semanticCommits"
