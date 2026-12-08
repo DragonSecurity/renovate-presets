@@ -1,6 +1,6 @@
 # DragonSecurity Renovate Presets
 
-A comprehensive, production-ready Renovate configuration preset designed for enterprise-grade dependency management with intelligent scheduling, automerge strategies, and security-first updates.
+DragonSecurity's shared Renovate configuration: grouped updates, automerge behind CI, and a cooldown on new releases.
 
 ## 🚀 Quick Start
 
@@ -13,74 +13,38 @@ Add this preset to your repository's Renovate configuration:
 }
 ```
 
-Or in YAML:
-
-```yaml
-$schema: "https://docs.renovatebot.com/renovate-schema.json"
-extends:
-  - github>DragonSecurity/renovate-presets
-```
-
 ## 📋 Features
 
-### ⏰ Intelligent Scheduling
-- **Daily Blackout Window**: Only runs between 08:00-18:00 Europe/Dublin time
-- **Ecosystem-Specific Days**: Different package managers update on different weekdays
-  - Monday: JavaScript dev dependencies & TypeScript types
-  - Tuesday: JavaScript production dependencies
-  - Wednesday: Docker versions
-  - Thursday: Go modules
-  - Friday: GitHub Actions (before 10:00)
-- **Monthly Major Upgrade Day**: All major version updates grouped to first Thursday of the month (09:00-12:00)
-- **Early Morning Docker Digests**: Security-focused digest updates run before 07:00
+- **No schedule**: Renovate may open pull requests at any time.
+- **Automerge**: everything merges by pull request once CI passes, except the cases below.
+- **Pinned digests**: Docker images and GitHub Actions are pinned by digest.
+- **Signed-off commits**: Renovate's commits carry the sign-off our DCO check requires.
+- **Vulnerability alerts**: GitHub and OSV alerts open pull requests without waiting for the cooldown.
 
-### 🔐 Security First
-- **Automatic Vulnerability Patching**: Security alerts are auto-merged
-- **OSV Vulnerability Alerts**: Enabled for comprehensive security coverage
-- **Pin Digests**: All Docker images and GitHub Actions are pinned by digest
-- **Rollback Protection**: Automatic rollback PRs for failed updates
+### What needs a person
+These are never automerged:
 
-### 🤖 Smart Automerge
-- **Branch Automerge**: Patches, pins, digests, and lockfile maintenance merge without PRs
-- **PR Automerge with Tests Skipped**: Minor updates merge immediately (configurable)
-- **Security Updates**: Vulnerabilities auto-merge with security label
-- **Major Updates**: Require manual review
+- Major updates
+- Vulnerability fixes (labelled `security` and `automated-fix`)
+- Rollbacks (labelled `rollback`)
+- Security engine bumps such as Trivy or gitleaks (labelled `security-engine`)
 
-### 📦 Ecosystem Support
-Out-of-the-box configuration for:
-- JavaScript/TypeScript (npm, pnpm, yarn)
-- Docker (Dockerfile, docker-compose)
-- Go modules (with import-path rewriting on major upgrades)
-- GitHub Actions
-- TypeScript type definitions
+### Grouping
+- Minor and patch updates are grouped per manager for npm (including pnpm and yarn), Go,
+  pip requirements and Cargo.
+- Major updates share one group, "Monthly major upgrades". Despite the name, it has no
+  schedule.
+- Security engines share one group.
 
-### 🎯 Optimized Grouping
-- JavaScript dependencies grouped by type (prod/dev)
-- Test framework updates grouped together
-- Docker updates grouped by type (digests vs versions)
-- Go modules grouped
-- Major updates grouped for monthly review
+## 🔧 Presets
 
-## 🔧 Configuration Options
+- **`default.json`**: what `github>DragonSecurity/renovate-presets` resolves to.
+- **`generators.json`**: an addition for repositories that generate other projects. Extend
+  it as `github>DragonSecurity/renovate-presets:generators`.
 
-### Default Preset (`default.json`)
-The simplified preset without scheduling constraints. Best for:
-- Testing Renovate in new repositories
-- Environments where you want Renovate to run 24/7
-- Simpler setups without complex scheduling needs
-
-### Advanced Preset (`renovate.yaml`)
-The full-featured preset with intelligent scheduling. Best for:
-- Production environments with team-based workflows
-- Organizations wanting controlled update windows
-- Teams that prefer batched updates by ecosystem
+Renovate only loads presets written as JSON, so do not add one in YAML.
 
 ## 📊 Update Strategy
-
-### Automerge Hierarchy
-1. **Instant (Branch)**: Patches, pins, digests, lockfile maintenance
-2. **Fast (PR, no CI wait)**: Minor versions, GitHub Actions patches/minors
-3. **Controlled (PR, manual merge)**: Major versions (monthly)
 
 ### Go Major Upgrades
 For Go modules the major version is part of the import path, so `.../go-github/v90` and
@@ -100,8 +64,9 @@ you. The difference is that the PR now fails CI honestly instead of passing whil
 nothing.
 
 ### Cooldown Periods
-- JavaScript minor updates: 3-day minimum release age
-- Prevents merging bleeding-edge releases with potential issues
+A release must be 5 days old before it is offered. Pins, digests, lockfile maintenance,
+vulnerability fixes and our own releases skip the wait, as do releases whose registry
+gives no timestamp.
 
 ### Version Holds
 A hold is for a major nobody can take yet. Without one Renovate re-offers it on every run,
@@ -115,7 +80,7 @@ and the pull request can only ever be closed.
   patches keep flowing.
 
 Each hold names the condition that ends it, so it is a dated decision rather than a policy.
-Lift this one — in `default.json` and `.github/renovate.yaml` — as soon as a released
+Lift this one, in `default.json`, as soon as a released
 `@hey-api/openapi-ts` supports TypeScript 7.
 
 ### Rate Limiting
@@ -125,11 +90,11 @@ Lift this one — in `default.json` and `.github/renovate.yaml` — as soon as a
 
 ## 🛠️ Customization
 
-### Overriding Schedule
+### Adding a Schedule
 ```json
 {
   "extends": ["github>DragonSecurity/renovate-presets"],
-  "schedule": ["at any time"]
+  "schedule": ["after 8am and before 6pm every weekday"]
 }
 ```
 
@@ -152,7 +117,7 @@ Lift this one — in `default.json` and `.github/renovate.yaml` — as soon as a
   "extends": ["github>DragonSecurity/renovate-presets"],
   "packageRules": [
     {
-      "matchPackagePatterns": ["^eslint"],
+      "matchPackageNames": ["/^eslint/"],
       "groupName": "ESLint packages"
     }
   ]
@@ -181,12 +146,12 @@ The dashboard shows:
 ### Labels
 All PRs are tagged with:
 - `dependencies` - Standard label for all dependency updates
-- `security` - Added to vulnerability alerts
+- `security`, `automated-fix` - Added to vulnerability alerts
 
 ## 🚨 Troubleshooting
 
 ### Updates Not Running
-1. Check if you're within the schedule window (08:00-18:00 Europe/Dublin)
+1. Check whether the release is still in its 5-day cooldown
 2. Verify Renovate has repository access
 3. Check rate limits haven't been exceeded
 4. Review the dependency dashboard for pending updates
@@ -198,12 +163,12 @@ All PRs are tagged with:
 
 ### Automerge Not Working
 - Ensure branch protection rules allow Renovate to merge
-- Check that CI is passing (or use `ignoreTests: true` for specific rules)
+- Check that CI is passing
 - Verify `platformAutomerge` setting matches your GitHub settings
 
 ### Major Updates Not Appearing
-- Major updates are scheduled for the first Thursday of each month
-- Check the dependency dashboard - they may be pending schedule
+- Check the dependency dashboard: they may be rate limited or in their cooldown
+- Check for a version hold (see above)
 
 ## 📚 Additional Resources
 

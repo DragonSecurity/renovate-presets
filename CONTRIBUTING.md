@@ -12,10 +12,9 @@ Thank you for your interest in improving our Renovate presets! This guide will h
 ### Repository Structure
 ```
 .
-├── default.json              # Simplified preset (no scheduling)
+├── default.json              # The preset every repo extends
 ├── .github/
 │   ├── renovate.json        # Self-configuration
-│   ├── renovate.yaml        # Advanced preset with scheduling
 │   └── agents/              # Agent instruction files
 │       ├── renovate-expert.md
 │       ├── documentation-expert.md
@@ -76,12 +75,6 @@ Follow these guidelines:
 ```bash
 # Validate JSON syntax
 jq empty default.json
-```
-
-#### YAML Validation
-```bash
-# Validate YAML syntax
-yamllint .github/renovate.yaml
 ```
 
 #### Schema Validation
@@ -220,7 +213,6 @@ schedule:
 ```
 
 Guidelines:
-- Use the global schedule window (08:00-18:00 Europe/Dublin)
 - Spread different ecosystems across the week
 - Consider CI/CD load
 - Document the reasoning
