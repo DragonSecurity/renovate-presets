@@ -17,10 +17,14 @@
   "rollbackPrs": true,
   "rangeStrategy": "bump",
   "postUpdateOptions": ["gomodUpdateImportPaths", "gomodTidy"],
-  "dependencyDashboard": true,
-  "dependencyDashboardTitle": "Organization Security & Dependency Overview",
-  "dependencyDashboardAutoclose": true,
-  "minimumReleaseAge": "3 days",
+  "dependencyDashboard": {
+    "enabled": true,
+    "title": "Organization Security & Dependency Overview",
+    "autoclose": true
+  },
+  "minimumReleaseAge": "5 days",
+  "minimumReleaseAgeBehaviour": "timestamp-optional",
+  "internalChecksFilter": "strict",
   "labels": ["dependencies"],
   "prConcurrentLimit": 20,
   "prHourlyLimit": 10,
@@ -36,21 +40,22 @@
   },
   "vulnerabilityAlerts": {
     "enabled": true,
-    "automerge": true,
+    "minimumReleaseAge": null,
+    "automerge": false,
+    "vulnerabilityFixStrategy": "lowest",
     "addLabels": ["security", "automated-fix"]
   },
   "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
-      "description": "Global safety: Wait 3 days before any automerge and require passing CI",
+      "description": "Global safety: Inherit minimumReleaseAge from the root configuration and require passing CI before automerge. Dependencies without release timestamps remain eligible to avoid indefinitely blocking updates from registries that do not expose this metadata.",
       "matchPackageNames": ["*"],
-      "minimumReleaseAge": "3 days",
       "ignoreTests": false,
       "automerge": true,
       "automergeType": "pr"
     },
     {
-      "description": "Instant branch-based updates for ultra-low-risk internal maintenance",
+      "description": "Explicit cooldown exemption for pin, digest and lockfile maintenance updates. Retain PR-based automerge and required CI checks. Digest changes and transitive dependency resolution carry residual supply-chain risk, which is accepted to preserve routine maintenance automation.",
       "matchUpdateTypes": ["pin", "digest", "lockFileMaintenance"],
       "automerge": true,
       "automergeType": "pr",
@@ -58,7 +63,7 @@
     },
     {
       "description": "Group non-major updates and enable automerge",
-      "matchManagers": ["npm", "pnpm", "yarn", "gomod", "pip_requirements", "cargo"],
+      "matchManagers": ["npm", "gomod", "pip_requirements", "cargo"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "{{{manager}}} non-major updates",
       "automerge": true
@@ -71,7 +76,7 @@
       "groupName": "Monthly major upgrades"
     },
     {
-      "description": "A rollback undoes a pin somebody chose on purpose, so it is never automerged. Renovate rolls back whenever the pinned version survives none of its own filters -- which minimumReleaseAge guarantees for any release pinned on the day it was cut, so the first-party bump below is the other half of this fix.",
+      "description": "A rollback undoes a pin somebody chose on purpose, so it is never automerged. Renovate rolls back whenever the pinned version survives none of its own filters -- which minimumReleaseAge can cause for any release pinned on the day it was cut, so the first-party exemption below is the other half of this fix.",
       "matchUpdateTypes": ["rollback"],
       "automerge": false,
       "addLabels": ["rollback"],
