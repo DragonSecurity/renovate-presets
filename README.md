@@ -90,6 +90,13 @@ Each hold names the condition that ends it, so it is a dated decision rather tha
 Lift the TypeScript one, in `default.json`, as soon as a released
 `@hey-api/openapi-ts` supports TypeScript 7.
 
+### Our Own Images
+DragonSecurity images on `ghcr.io/dragonsecurity/` are tagged `vX.Y.Z`, the same as the
+git tag they are built from. Renovate's Docker versioning cannot parse a leading `v`, so
+the preset gives those images regex versioning. Reference them by version, as in
+`ghcr.io/dragonsecurity/app:v1.2.0`. Renovate then opens an update for each release
+and pins the digest. Our own releases also skip the cooldown.
+
 ### Rate Limiting
 - **Concurrent PRs**: 20 maximum
 - **Hourly PR Creation**: 10 maximum

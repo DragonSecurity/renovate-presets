@@ -126,6 +126,14 @@
       "rollbackPrs": false
     },
     {
+      "description": "Our own images are tagged vX.Y.Z, matching the git tag the release workflow builds from. Renovate's docker versioning only parses bare numbers (^\\d+(\\.\\d+)*), so without this a v-tagged image is never updated, only re-pinned. Regex versioning reads the v and keeps it in the new tag. First-party, so no cooldown, as with our GitHub releases.",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/dragonsecurity/**"],
+      "versioning": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
+      "minimumReleaseAge": null,
+      "rollbackPrs": false
+    },
+    {
       "description": "Security engine bumps change what dragon detects, so a human reads the regression diff before they land",
       "matchDatasources": ["github-releases"],
       "matchPackageNames": [
