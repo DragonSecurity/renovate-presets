@@ -92,6 +92,18 @@
       "groupName": "Docker non-major updates"
     },
     {
+      "description": "One Node.js line, one pull request. A repository usually pins the runtime in several places -- .nvmrc or .node-version (read by setup-node), a Dockerfile build stage, sometimes engines -- and they have to move together, straight to the newest release, instead of one pull request per minor. Placed after the Docker group so it wins for the node image, and before the major rule so a new Node major still waits for the monthly review.",
+      "matchDepNames": ["node"],
+      "groupName": "Node.js",
+      "separateMultipleMinor": false
+    },
+    {
+      "description": "Even-numbered Node.js majors only: odd releases never become LTS and are end-of-life within months. Applies to the Docker image and to version files (.nvmrc, .node-version). A new even line still arrives as a major, held for the monthly review, so a person decides when it is LTS enough to take.",
+      "matchDatasources": ["docker", "node-version"],
+      "matchDepNames": ["node"],
+      "allowedVersions": "/^v?\\d*[02468]\\./"
+    },
+    {
       "description": "Route ALL major updates to a manual review, on the first Thursday of the month (4#1). The window is the whole day because hosted Renovate may visit a repository only every few hours, or once a day, and would miss a shorter one. Vulnerability fixes ignore schedules, so a major that fixes one is not held back.",
       "matchUpdateTypes": ["major"],
       "automerge": false,

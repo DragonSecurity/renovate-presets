@@ -33,6 +33,8 @@ These are never automerged:
 - Minor and patch updates are grouped per manager for npm (including pnpm and yarn), Go,
   Cargo and Python.
 - GitHub Actions and Docker each have one group for minor, patch and digest updates.
+- Node.js has one group, "Node.js", across `.nvmrc`, `.node-version` and the `node` Docker
+  image, and goes straight to the newest release instead of one pull request per minor.
 - Major updates share one group, "Monthly major upgrades".
 - Security engines share one group.
 
@@ -79,8 +81,13 @@ and the pull request can only ever be closed.
   range ends at 6, so the upgrade cannot be taken by hand either. TypeScript 6.x minors and
   patches keep flowing.
 
+- **Node.js takes even majors only**, for the `node` Docker image and for `.nvmrc` /
+  `.node-version`. Odd releases never become LTS and reach end of life within months. A new
+  even line still arrives as a major, so a person decides when it is LTS enough to take.
+  This hold is permanent: it follows Node's release schedule, not a bug.
+
 Each hold names the condition that ends it, so it is a dated decision rather than a policy.
-Lift this one, in `default.json`, as soon as a released
+Lift the TypeScript one, in `default.json`, as soon as a released
 `@hey-api/openapi-ts` supports TypeScript 7.
 
 ### Rate Limiting
