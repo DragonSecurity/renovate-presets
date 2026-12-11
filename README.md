@@ -31,10 +31,11 @@ These are never automerged:
 
 ### Grouping
 - Minor and patch updates are grouped per manager for npm (including pnpm and yarn), Go,
-  Cargo and Python.
+  Cargo and Python. A dependency that is several minors behind goes straight to the newest
+  one in a single pull request; it does not get a pull request for every minor in between.
 - GitHub Actions and Docker each have one group for minor, patch and digest updates.
 - Node.js has one group, "Node.js", across `.nvmrc`, `.node-version` and the `node` Docker
-  image, and goes straight to the newest release instead of one pull request per minor.
+  image, so every place that pins the runtime moves in one pull request.
 - Major updates share one group, "Monthly major upgrades".
 - Security engines share one group.
 
