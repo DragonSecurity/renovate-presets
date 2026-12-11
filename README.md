@@ -36,7 +36,9 @@ These are never automerged:
 - GitHub Actions and Docker each have one group for minor, patch and digest updates.
 - Node.js has one group, "Node.js", across `.nvmrc`, `.node-version` and the `node` Docker
   image, so every place that pins the runtime moves in one pull request.
-- Major updates share one group, "Monthly major upgrades".
+- Major updates are not grouped: each dependency gets its own pull request, straight to its
+  newest major, so one upgrade that breaks does not hold the others back. Node.js majors
+  still move as the "Node.js" group.
 - Security engines share one group.
 
 ## 🔧 Presets
