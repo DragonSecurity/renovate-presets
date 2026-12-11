@@ -29,7 +29,7 @@ jobs:
       - name: Validate presets
         env:
           # renovate: datasource=github-releases depName=renovatebot/renovate
-          RENOVATE_VERSION: "45.23.1"
+          RENOVATE_VERSION: "45.23.2"
         run: |
           docker run --rm \
             --network none \
