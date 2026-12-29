@@ -84,6 +84,21 @@
       "groupName": "GitHub Actions non-major updates"
     },
     {
+      "description": "Pin actions to an exact version (# v7.0.1), and move a bare major (# v7) onto one. Under a bare major every release is a digest update, which looks the same as a hijacked tag and skips the cooldown. Not helpers:pinGitHubActionDigestsToSemver: it hides the bare major tags, so an action pinned to v7 that never released a 7.0.0 stops getting updates without an error. Here they stay visible, and allowedVersions only keeps them from being offered.",
+      "matchDepTypes": ["action", "workflow"],
+      "versioning": "regex:^v?(?<major>\\d+)(\\.(?<minor>\\d+)(\\.(?<patch>\\d+))?)?$",
+      "allowedVersions": "/^v?\\d+\\.\\d+\\.\\d+$/"
+    },
+    {
+      "description": "An action whose version stays the same while its commit changes: somebody moved the tag. That is how tj-actions/changed-files was used to leak CI secrets in March 2025, so a person looks first. No cooldown would do instead, because the date Renovate sees can come from the commit, and whoever made it chose that date. Routine updates do not land here: actions are pinned to an exact version, so they arrive as a new one, after the cooldown. Placed after the group so that one moved tag does not hold back the rest.",
+      "matchDepTypes": ["action", "workflow"],
+      "matchUpdateTypes": ["digest"],
+      "automerge": false,
+      "groupName": "GitHub Actions moved tags",
+      "addLabels": ["moved-tag"],
+      "prPriority": 10
+    },
+    {
       "description": "Group Docker updates across Dockerfiles and Compose files, including digests, so an image used in both moves in one pull request",
       "matchManagers": ["dockerfile", "docker-compose"],
       "matchUpdateTypes": ["minor", "patch", "digest"],

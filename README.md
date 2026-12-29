@@ -17,7 +17,7 @@ Add this preset to your repository's Renovate configuration:
 
 - **Schedule**: major updates open on the first Thursday of the month. Everything else may open at any time.
 - **Automerge**: everything merges by pull request once CI passes, except the cases below.
-- **Pinned digests**: Docker images and GitHub Actions are pinned by digest.
+- **Pinned digests**: Docker images and GitHub Actions are pinned by digest. Actions also move onto an exact version, `# v7.0.1` rather than `# v7`.
 - **Signed-off commits**: Renovate's commits carry the sign-off our DCO check requires.
 - **Vulnerability alerts**: GitHub and OSV alerts open pull requests without waiting for the cooldown.
 
@@ -28,12 +28,14 @@ These are never automerged:
 - Vulnerability fixes (labelled `security` and `automated-fix`)
 - Rollbacks (labelled `rollback`)
 - Security engine bumps such as Trivy or gitleaks (labelled `security-engine`)
+- An action whose tag now points at a different commit (labelled `moved-tag`)
 
 ### Grouping
 - Minor and patch updates are grouped per manager for npm (including pnpm and yarn), Go,
   Cargo and Python. A dependency that is several minors behind goes straight to the newest
   one in a single pull request; it does not get a pull request for every minor in between.
-- GitHub Actions and Docker each have one group for minor, patch and digest updates.
+- Docker has one group for minor, patch and digest updates. GitHub Actions have one for minor
+  and patch updates, and another for moved tags, so one moved tag does not hold back the rest.
 - Node.js has one group, "Node.js", across `.nvmrc`, `.node-version` and the `node` Docker
   image, so every place that pins the runtime moves in one pull request.
 - Major updates are not grouped: each dependency gets its own pull request, straight to its
@@ -69,9 +71,27 @@ you. The difference is that the PR now fails CI honestly instead of passing whil
 nothing.
 
 ### Cooldown Periods
-A release must be 5 days old before it is offered. Pins, digests, lockfile maintenance,
+A release must be 5 days old before it is offered. Pins, digests (see below for actions), lockfile maintenance,
 vulnerability fixes and our own releases skip the wait, as do releases whose registry
 gives no timestamp.
+
+### Moved Action Tags
+In March 2025 the existing tags of `tj-actions/changed-files` were moved to a commit that
+leaked CI secrets. To Renovate that is a digest update: same version, different commit.
+
+A pin that follows a bare major (`# v7`) gets a digest update for every ordinary release too,
+so the two look the same. The preset therefore moves actions onto exact versions. Ordinary
+releases then arrive as new versions and wait out the cooldown, and a digest update means
+somebody moved a tag that should have stayed put.
+
+When a `moved-tag` pull request opens:
+
+1. Compare the two commits, and look for an explanation in the action's releases or issues.
+2. Merge it only if you can explain the move. Otherwise close it: the old commit stays pinned.
+
+A repository still on bare majors can get one of these for an ordinary release. Merge the
+version update instead, and it goes away. An action that publishes no exact versions always
+gets them.
 
 ### Version Holds
 A hold is for a major nobody can take yet. Without one Renovate re-offers it on every run,
