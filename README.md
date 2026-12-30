@@ -15,8 +15,8 @@ Add this preset to your repository's Renovate configuration:
 
 ## 📋 Features
 
-- **Schedule**: major updates open on the first Thursday of the month. Everything else may open at any time.
-- **Automerge**: everything merges by pull request once CI passes, except the cases below.
+- **Schedule**: routine updates open on Mondays, and major updates on the first Thursday of the month. Vulnerability fixes and our own releases may open at any time.
+- **Automerge**: everything merges by pull request once every check is green, except the cases below.
 - **Pinned digests**: Docker images and GitHub Actions are pinned by digest. Actions also move onto an exact version, `# v7.0.1` rather than `# v7`.
 - **Signed-off commits**: Renovate's commits carry the sign-off our DCO check requires.
 - **Vulnerability alerts**: GitHub and OSV alerts open pull requests without waiting for the cooldown.
@@ -41,7 +41,7 @@ These are never automerged:
 - Major updates are not grouped: each dependency gets its own pull request, straight to its
   newest major, so one upgrade that breaks does not hold the others back. Node.js majors
   still move as the "Node.js" group.
-- Security engines share one group.
+- Security engines share one group, and so do our own releases.
 
 ## 🔧 Presets
 
@@ -120,10 +120,19 @@ the preset gives those images regex versioning. Reference them by version, as in
 `ghcr.io/dragonsecurity/app:v1.2.0`. Renovate then opens an update for each release
 and pins the digest. Our own releases also skip the cooldown.
 
+### Weekly Updates
+Every pull request costs a CI run, and merging it costs another one on `main`. Opened at any
+time, npm alone reached over 30 pull requests a month in one repository, so routine updates
+now open once a week and minor and patch updates share a pull request.
+
+The window is all of Monday, Dublin time, because hosted Renovate may visit a repository only
+every few hours. A pull request that is already open can still be updated and merged on any
+day. To get an update sooner, tick its box on the dependency dashboard.
+
 ### Rate Limiting
-- **Concurrent PRs**: 20 maximum
+- **Concurrent PRs**: 10 maximum
 - **Hourly PR Creation**: 10 maximum
-- Prevents overwhelming CI/CD pipelines
+- Open major updates count towards the limit. Vulnerability fixes ignore it.
 
 ## 🛠️ Customization
 
@@ -188,20 +197,25 @@ All PRs are tagged with:
 ## 🚨 Troubleshooting
 
 ### Updates Not Running
-1. Check whether the release is still in its 5-day cooldown
-2. Verify Renovate has repository access
-3. Check rate limits haven't been exceeded
-4. Review the dependency dashboard for pending updates
+1. Check the day: routine updates open only on Mondays
+2. Check whether the release is still in its 5-day cooldown
+3. Verify Renovate has repository access
+4. Check rate limits haven't been exceeded
+5. Review the dependency dashboard for pending updates
 
 ### Too Many PRs
-- Reduce `prConcurrentLimit` (default: 20)
+- Reduce `prConcurrentLimit` (default: 10)
 - Reduce `prHourlyLimit` (default: 10)
 - Add more aggressive grouping rules
 
 ### Automerge Not Working
 - Ensure branch protection rules allow Renovate to merge
-- Check that CI is passing
-- Verify `platformAutomerge` setting matches your GitHub settings
+- Check that every check is green, not only the required ones. If `main` fails a check, so does
+  every update, and they wait until it is fixed
+- Allow a few hours: Renovate merges on its next visit, not the moment CI finishes
+
+Leave `platformAutomerge` off. With it on, GitHub merges as soon as the *required* checks pass,
+which in a repository that requires only DCO is before CI has finished.
 
 ### Major Updates Not Appearing
 - They open only on the first Thursday of the month

@@ -10,6 +10,7 @@
     "docker:pinDigests",
     ":pinDevDependencies"
   ],
+  "schedule": ["* * * * 1"],
   "rebaseWhen": "auto",
   "recreateWhen": "auto",
   "prNotPendingHours": 12,
@@ -26,13 +27,13 @@
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "internalChecksFilter": "strict",
   "labels": ["dependencies"],
-  "prConcurrentLimit": 20,
+  "prConcurrentLimit": 10,
   "prHourlyLimit": 10,
-  "platformAutomerge": true,
+  "platformAutomerge": false,
   "automergeStrategy": "squash",
-  "separateMinorPatch": true,
   "lockFileMaintenance": {
     "enabled": true,
+    "schedule": ["* * * * 1"],
     "automerge": true,
     "automergeType": "pr"
   },
@@ -46,7 +47,7 @@
   "osvVulnerabilityAlerts": true,
   "packageRules": [
     {
-      "description": "Global safety: Inherit minimumReleaseAge from the root configuration and require passing CI before automerge. Dependencies without release timestamps remain eligible to avoid indefinitely blocking updates from registries that do not expose this metadata.",
+      "description": "Global safety: Inherit minimumReleaseAge from the root configuration and require passing CI before automerge. That is why platformAutomerge is off: GitHub waits only for the checks a branch requires, which in most of our repositories is DCO alone, so it merged updates within seconds while CI was still running. Renovate waits for every check. Dependencies without release timestamps remain eligible to avoid indefinitely blocking updates from registries that do not expose this metadata.",
       "matchPackageNames": ["*"],
       "ignoreTests": false,
       "automerge": true,
@@ -143,6 +144,14 @@
       "versioning": "regex:^v(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)$",
       "minimumReleaseAge": null,
       "rollbackPrs": false
+    },
+    {
+      "description": "Our own releases do not wait for Monday: we cut them to be used. They have a group of their own because a group shares one schedule, and in a shared one a release of ours would hold until Monday or bring everybody else's updates out early.",
+      "matchDatasources": ["github-releases", "github-tags", "go", "docker"],
+      "matchPackageNames": ["DragonSecurity/**", "github.com/DragonSecurity/**", "ghcr.io/dragonsecurity/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "DragonSecurity releases",
+      "schedule": ["at any time"]
     },
     {
       "description": "Security engine bumps change what dragon detects, so a human reads the regression diff before they land",
