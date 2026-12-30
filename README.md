@@ -16,7 +16,7 @@ Add this preset to your repository's Renovate configuration:
 ## 📋 Features
 
 - **Schedule**: routine updates open on Mondays, and major updates on the first Thursday of the month. Vulnerability fixes and our own releases may open at any time.
-- **Automerge**: everything merges by pull request once CI passes, except the cases below.
+- **Automerge**: everything merges by pull request once every check is green, except the cases below.
 - **Pinned digests**: Docker images and GitHub Actions are pinned by digest. Actions also move onto an exact version, `# v7.0.1` rather than `# v7`.
 - **Signed-off commits**: Renovate's commits carry the sign-off our DCO check requires.
 - **Vulnerability alerts**: GitHub and OSV alerts open pull requests without waiting for the cooldown.
@@ -210,8 +210,12 @@ All PRs are tagged with:
 
 ### Automerge Not Working
 - Ensure branch protection rules allow Renovate to merge
-- Check that CI is passing
-- Verify `platformAutomerge` setting matches your GitHub settings
+- Check that every check is green, not only the required ones. If `main` fails a check, so does
+  every update, and they wait until it is fixed
+- Allow a few hours: Renovate merges on its next visit, not the moment CI finishes
+
+Leave `platformAutomerge` off. With it on, GitHub merges as soon as the *required* checks pass,
+which in a repository that requires only DCO is before CI has finished.
 
 ### Major Updates Not Appearing
 - They open only on the first Thursday of the month
